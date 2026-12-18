@@ -5,119 +5,259 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jason Cheng</title>
 <meta name="description" content="Jason Cheng, CS student at the University at Buffalo. Projects and experience.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231d4ed8'/><text x='16' y='22' text-anchor='middle' font-family='Arial' font-weight='700' font-size='15' fill='white'>JC</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ff5a36'/><text x='16' y='22' text-anchor='middle' font-family='Arial' font-weight='900' font-size='15' fill='%23141414'>JC</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #fdfdfc; --text: #1c1c1c; --muted: #5c5c5c; --line: #e6e6e3; --link: #1d4ed8;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #151515; --text: #e8e8e8; --muted: #a0a0a0; --line: #2c2c2c; --link: #8ab4ff; }
+    --cream: #f6f1e7; --ink: #141414; --tomato: #ff5a36; --cobalt: #3355ff;
+    --lime: #c8f53c; --pink: #ff9fd6; --sun: #ffd23f;
+    --font: "Space Grotesk", "Segoe UI", Helvetica, Arial, sans-serif;
+    --border: 3px solid var(--ink); --shadow: 6px 6px 0 var(--ink);
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.65 var(--sans); }
-  main { max-width: 720px; margin: 0 auto; padding: 72px 24px 48px; }
-  a { color: var(--link); text-decoration: none; }
-  a:hover { text-decoration: underline; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--cream); color: var(--ink); font: 18px/1.55 var(--font); overflow-x: hidden; }
+  a { color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 
-  header h1 { font-size: 34px; margin: 0 0 6px; letter-spacing: -0.01em; }
-  header .sub { color: var(--muted); margin: 0 0 18px; }
-  header p { margin: 0 0 14px; }
-  .links { display: flex; gap: 20px; flex-wrap: wrap; font-size: 16px; }
+  /* nav */
+  nav { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; }
+  .logo { font-weight: 700; font-size: 20px; text-decoration: none; }
+  .logo span { background: var(--tomato); border: var(--border); border-radius: 10px; padding: 2px 8px; margin-right: 6px; }
+  nav .menu { display: flex; gap: 22px; font-weight: 500; }
+  nav .menu a { text-decoration: none; border-bottom: 3px solid transparent; }
+  nav .menu a:hover { border-color: var(--tomato); }
 
-  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600;
-       margin: 56px 0 18px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  /* buttons */
+  .btn { display: inline-block; font-weight: 700; text-decoration: none; border: var(--border); border-radius: 999px;
+         padding: 12px 22px; box-shadow: 4px 4px 0 var(--ink); transition: transform .12s, box-shadow .12s; }
+  .btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+  .btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+  .btn.primary { background: var(--ink); color: var(--cream); box-shadow: 4px 4px 0 var(--tomato); }
+  .btn.primary:hover { box-shadow: 6px 6px 0 var(--tomato); }
+  .btn.light { background: #fff; }
 
-  .item { margin-bottom: 30px; }
-  .item h3 { font-size: 18px; margin: 0; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  .item h3 .meta { font-weight: 400; font-size: 15px; color: var(--muted); }
-  .item p { margin: 6px 0 0; }
-  .item .stack { font-size: 14.5px; color: var(--muted); margin-top: 6px; }
-  .item ul { margin: 6px 0 0; padding-left: 20px; }
-  .item li { margin: 3px 0; }
+  /* hero */
+  .hero { padding: 64px 0 72px; position: relative; }
+  .hero h1 { font-size: clamp(64px, 13vw, 168px); line-height: .88; letter-spacing: -0.045em; margin: 0 0 28px; font-weight: 700; }
+  .hero h1 .hl { color: var(--tomato); }
+  .hero .intro { max-width: 620px; font-size: 21px; margin: 0 0 32px; }
+  .hero .intro mark { background: var(--lime); padding: 0 4px; }
+  .hero .cta { display: flex; gap: 14px; flex-wrap: wrap; }
+  .sticker { position: absolute; right: 2%; top: 56px; width: 150px; height: 150px; border-radius: 50%;
+             background: var(--sun); border: var(--border); display: grid; place-items: center; text-align: center;
+             font-weight: 700; font-size: 16px; line-height: 1.15; transform: rotate(12deg); box-shadow: var(--shadow); }
+  .sticker:hover { animation: wobble .5s; }
+  @keyframes wobble { 0%,100% { transform: rotate(12deg); } 30% { transform: rotate(-4deg) scale(1.06); } 60% { transform: rotate(18deg); } }
 
-  .skills p { margin: 4px 0; }
-  .skills b { font-weight: 600; }
-  footer { max-width: 720px; margin: 0 auto; padding: 0 24px 48px; color: var(--muted); font-size: 14px; }
+  /* marquee */
+  .marquee { background: var(--cobalt); color: #fff; border-top: var(--border); border-bottom: var(--border);
+             overflow: hidden; white-space: nowrap; transform: rotate(-1.2deg); margin: 0 -10px; }
+  .marquee .track { display: inline-block; padding: 14px 0; font-size: 26px; font-weight: 700; animation: scroll 28s linear infinite; }
+  .marquee .track span { margin: 0 22px; }
+  .marquee .track span.dot { color: var(--lime); }
+  @keyframes scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* sections */
+  section { padding: 96px 0 0; }
+  .label { display: inline-block; font-weight: 700; font-size: 15px; text-transform: uppercase; letter-spacing: .08em;
+           border: var(--border); border-radius: 999px; padding: 4px 14px; background: #fff; margin-bottom: 14px; }
+  h2 { font-size: clamp(40px, 6vw, 72px); letter-spacing: -0.03em; line-height: 1; margin: 0 0 40px; }
+
+  /* projects */
+  .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 24px; }
+  .card { border: var(--border); border-radius: 22px; padding: 28px; box-shadow: var(--shadow); position: relative;
+          display: flex; flex-direction: column; text-decoration: none; transition: transform .15s, box-shadow .15s; }
+  .card:hover { transform: translate(-4px, -4px) rotate(-0.4deg); box-shadow: 10px 10px 0 var(--ink); }
+  .card.a { grid-column: span 4; background: var(--tomato); }
+  .card.b { grid-column: span 2; background: var(--lime); }
+  .card.c { grid-column: span 3; background: var(--pink); }
+  .card.d { grid-column: span 3; background: var(--sun); }
+  .card .num { font-size: 15px; font-weight: 700; }
+  .card h3 { font-size: 34px; letter-spacing: -0.02em; line-height: 1.05; margin: 10px 0 12px; padding-right: 50px; }
+  .card p { margin: 0 0 18px; }
+  .card .stat { font-size: 44px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; margin-top: auto; }
+  .card .stat small { display: block; font-size: 15px; font-weight: 500; letter-spacing: 0; margin-top: 6px; }
+  .card .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .card .tags span { font-size: 14px; font-weight: 500; background: var(--cream); border: 2px solid var(--ink); border-radius: 999px; padding: 2px 10px; }
+  .card .arrow { position: absolute; top: 22px; right: 22px; width: 44px; height: 44px; border-radius: 50%; background: var(--ink);
+                 color: var(--cream); display: grid; place-items: center; font-size: 22px; font-weight: 700; transition: transform .2s; }
+  .card:hover .arrow { transform: rotate(-45deg); }
+  .extra { margin-top: 18px; font-weight: 500; }
+  .extra a { font-weight: 700; }
+
+  /* experience */
+  .jobs { border-top: var(--border); }
+  .job { display: grid; grid-template-columns: 220px 1fr; gap: 24px; padding: 28px 0; border-bottom: var(--border); transition: background .2s, padding .2s; }
+  .job:hover { background: #fff; padding-left: 16px; padding-right: 16px; }
+  .job .when { font-weight: 700; }
+  .job h3 { margin: 0 0 8px; font-size: 26px; letter-spacing: -0.01em; }
+  .job h3 span { font-weight: 400; }
+  .job ul { margin: 0; padding-left: 20px; }
+  .job li { margin: 4px 0; }
+
+  /* skills */
+  .skills { display: flex; flex-wrap: wrap; gap: 12px; }
+  .skills span { border: var(--border); border-radius: 999px; padding: 8px 18px; font-weight: 500; background: #fff; transition: transform .12s, background .12s; }
+  .skills span:nth-child(5n+1):hover { background: var(--tomato); }
+  .skills span:nth-child(5n+2):hover { background: var(--lime); }
+  .skills span:nth-child(5n+3):hover { background: var(--pink); }
+  .skills span:nth-child(5n+4):hover { background: var(--sun); }
+  .skills span:nth-child(5n):hover { background: var(--cobalt); color: #fff; }
+  .skills span:hover { transform: translateY(-3px) rotate(-2deg); }
+
+  /* footer */
+  .contact { margin: 110px 0 0; background: var(--ink); color: var(--cream); padding: 80px 0 40px; border-radius: 36px 36px 0 0; }
+  .contact h2 { font-size: clamp(48px, 9vw, 120px); margin-bottom: 30px; }
+  .contact h2 span { color: var(--lime); }
+  .contact .btn { background: var(--lime); color: var(--ink); box-shadow: 4px 4px 0 var(--cream); }
+  .contact .btn:hover { box-shadow: 6px 6px 0 var(--cream); }
+  .contact .fine { margin-top: 70px; font-size: 15px; opacity: .7; }
+
+  @media (max-width: 820px) {
+    .card.a, .card.b, .card.c, .card.d { grid-column: span 6; }
+    .job { grid-template-columns: 1fr; gap: 6px; }
+    .sticker { width: 112px; height: 112px; font-size: 13px; top: 20px; right: 0; }
+    nav .menu { gap: 14px; font-size: 16px; }
+    nav .menu .hide-sm { display: none; }
+    .hero { padding-top: 110px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee .track { animation: none; }
+    * { transition: none !important; animation: none !important; }
+    html { scroll-behavior: auto; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <h1>Jason Cheng</h1>
-    <p class="sub">Computer Science, University at Buffalo, graduating May 2027</p>
-    <p>I've done two software engineering internships at DTCC, most recently building LLM-based internal tools, and a data fellowship at Handshake AI. I mostly work in Python, Java and SQL. I'm looking for new grad roles starting in 2027.</p>
-    <div class="links">
-      <a href="https://github.com/MightJason">GitHub</a>
-      <!-- <a href="https://www.linkedin.com/in/YOUR-HANDLE">LinkedIn</a> -->
-      <!-- <a href="mailto:YOUR-EMAIL">Email</a> -->
+<div class="wrap">
+  <nav>
+    <a class="logo" href="#"><span>JC</span>jason cheng</a>
+    <div class="menu">
+      <a href="#work">Work</a>
+      <a href="#experience" class="hide-sm">Experience</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="sticker">open to<br>new grad<br>roles 2027</div>
+    <h1>Jason<br><span class="hl">Cheng.</span></h1>
+    <p class="intro">CS at the University at Buffalo. Two internships at <mark>DTCC</mark> building LLM tools and data pipelines, plus a data fellowship at Handshake AI. I like building things that save other engineers time.</p>
+    <div class="cta">
+      <a class="btn primary" href="#work">See my work</a>
+      <a class="btn light" href="https://github.com/MightJason">GitHub</a>
     </div>
   </header>
+</div>
 
-  <section>
-    <h2>Projects</h2>
+<div class="marquee" aria-hidden="true">
+  <div class="track">
+    <span>Python</span><span class="dot">*</span><span>LLM tools</span><span class="dot">*</span><span>PostgreSQL</span><span class="dot">*</span><span>Machine learning</span><span class="dot">*</span><span>Data pipelines</span><span class="dot">*</span><span>FastAPI</span><span class="dot">*</span><span>Java</span><span class="dot">*</span>
+    <span>Python</span><span class="dot">*</span><span>LLM tools</span><span class="dot">*</span><span>PostgreSQL</span><span class="dot">*</span><span>Machine learning</span><span class="dot">*</span><span>Data pipelines</span><span class="dot">*</span><span>FastAPI</span><span class="dot">*</span><span>Java</span><span class="dot">*</span>
+  </div>
+</div>
 
-    <div class="item">
-      <h3><a href="https://github.com/MightJason/migrationguard">MigrationGuard</a></h3>
-      <p>A linter for PostgreSQL migrations. It flags statements that would lock a busy table, fail on existing rows, or break the app mid-deploy, and explains the safe way to write them. There's a CLI that can run in CI, a small web UI, and an optional review step using Claude.</p>
-      <div class="stack">Python, FastAPI, PostgreSQL, Claude API</div>
+<div class="wrap">
+  <section id="work">
+    <div class="label">Selected work</div>
+    <h2>Stuff I've built</h2>
+    <div class="grid">
+      <a class="card a" href="https://github.com/MightJason/migrationguard">
+        <div class="arrow">&rarr;</div>
+        <div class="num">01 / Dev tools</div>
+        <h3>MigrationGuard</h3>
+        <p>A linter for PostgreSQL migrations. Flags statements that would lock a busy table, fail on existing rows, or break the app mid-deploy, and tells you the safe way to write them. Runs in CI, with an optional Claude review.</p>
+        <div class="stat">22 rules<small>CLI, web UI and CI gate</small></div>
+        <div class="tags"><span>Python</span><span>FastAPI</span><span>PostgreSQL</span><span>Claude API</span></div>
+      </a>
+      <a class="card b" href="https://github.com/MightJason/triage-bot">
+        <div class="arrow">&rarr;</div>
+        <div class="num">02 / AI</div>
+        <h3>triage-bot</h3>
+        <p>Triages GitHub issues with Claude: priority, labels, owner and duplicates, checked against what actually exists in the repo.</p>
+        <div class="stat">30<small>hand-labeled eval issues</small></div>
+        <div class="tags"><span>Claude API</span><span>Pydantic</span></div>
+      </a>
+      <a class="card c" href="https://github.com/MightJason/flight-fare-predictor">
+        <div class="arrow">&rarr;</div>
+        <div class="num">03 / Machine learning</div>
+        <h3>Flight Fare Predictor</h3>
+        <p>Linear regression vs. XGBoost on 130k rows of DOT airfare data, split by time so the test years are really unseen.</p>
+        <div class="stat">$36 MAE<small>XGBoost on 2023-2026 data, vs. $45 for linear</small></div>
+        <div class="tags"><span>XGBoost</span><span>scikit-learn</span><span>pandas</span></div>
+      </a>
+      <a class="card d" href="https://github.com/MightJason/trade-recon">
+        <div class="arrow">&rarr;</div>
+        <div class="num">04 / Fintech</div>
+        <h3>trade-recon</h3>
+        <p>Matches internal trade bookings against custodian confirmations and ranks every mismatch by dollar exposure.</p>
+        <div class="stat">600 / 600<small>injected breaks found, zero false alarms</small></div>
+        <div class="tags"><span>Python</span><span>pandas</span></div>
+      </a>
     </div>
+    <p class="extra">Want to see what the recon output looks like? <a href="reports/trade-recon.html">Open the sample report</a>.</p>
+  </section>
 
-    <div class="item">
-      <h3><a href="https://github.com/MightJason/triage-bot">triage-bot</a></h3>
-      <p>Triages GitHub issues with Claude: category, priority, labels, owner and duplicates, returned as structured output and checked against what actually exists in the repo. Includes a 30-issue labeled eval set and a keyword baseline to compare against.</p>
-      <div class="stack">Python, Claude API, Pydantic, GitHub API</div>
-    </div>
-
-    <div class="item">
-      <h3><a href="https://github.com/MightJason/flight-fare-predictor">Flight Fare Predictor</a></h3>
-      <p>Linear regression vs. XGBoost on 130k rows of DOT airfare data, with a time-based train/test split. XGBoost got $36 MAE on 2023-2026 data versus $45 for linear regression. The README goes into why both models underpredict post-COVID fares.</p>
-      <div class="stack">Python, XGBoost, scikit-learn, pandas</div>
-    </div>
-
-    <div class="item">
-      <h3><a href="https://github.com/MightJason/trade-recon">trade-recon</a></h3>
-      <p>Reconciles internal trade bookings against custodian confirmations and reports the mismatches, ranked by dollar exposure. Tested on synthetic data with known injected breaks. (<a href="reports/trade-recon.html">sample report</a>)</p>
-      <div class="stack">Python, pandas</div>
+  <section id="experience">
+    <div class="label">Experience</div>
+    <h2>Where I've worked</h2>
+    <div class="jobs">
+      <div class="job">
+        <div class="when">Jun - Aug 2026</div>
+        <div>
+          <h3>DTCC <span>/ AI Software Engineer Intern</span></h3>
+          <ul>
+            <li>Built an AI assistant for reviewing PostgreSQL schema migrations and diagnosing queries; cut manual DBA review time by about 20%.</li>
+            <li>Built an LLM agent that triages the Jira backlog and routes tickets to owners, saving 100+ hours of sprint management a year.</li>
+            <li>Designed PostgreSQL schemas and indexes for internal engineering workflows.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="job">
+        <div class="when">Dec 2025 - Mar 2026</div>
+        <div>
+          <h3>Handshake AI <span>/ AI/ML Data Fellow</span></h3>
+          <ul>
+            <li>Wrote preprocessing pipelines for multi-source training data, improving consistency by 25%.</li>
+            <li>Worked with ML engineers to track down model output problems caused by data gaps and bias.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="job">
+        <div class="when">Jun - Aug 2025</div>
+        <div>
+          <h3>DTCC <span>/ Software Engineer Intern</span></h3>
+          <ul>
+            <li>Built Java and Python pipelines to ingest and reconcile 100K+ post-trade records a day, reducing manual work by 90%.</li>
+            <li>Worked on a 6-person Agile team with code reviews and pair programming.</li>
+          </ul>
+        </div>
+      </div>
     </div>
   </section>
 
   <section>
-    <h2>Experience</h2>
-
-    <div class="item">
-      <h3>DTCC, AI Software Engineer Intern <span class="meta">Jun - Aug 2026</span></h3>
-      <ul>
-        <li>Built an AI assistant (Python, HTML/CSS) for reviewing PostgreSQL schema migrations and diagnosing queries; cut manual DBA review time by about 20%.</li>
-        <li>Built an LLM agent that triages the Jira backlog and assigns tickets to owners, saving 100+ hours of sprint management a year.</li>
-        <li>Designed PostgreSQL schemas and indexes for internal engineering workflows.</li>
-      </ul>
-    </div>
-
-    <div class="item">
-      <h3>Handshake AI, AI/ML Data Fellow <span class="meta">Dec 2025 - Mar 2026</span></h3>
-      <ul>
-        <li>Wrote preprocessing pipelines for multi-source training data, improving consistency by 25%.</li>
-        <li>Worked with ML engineers to track down model output problems caused by data gaps and bias.</li>
-      </ul>
-    </div>
-
-    <div class="item">
-      <h3>DTCC, Software Engineer Intern <span class="meta">Jun - Aug 2025</span></h3>
-      <ul>
-        <li>Built Java and Python pipelines to ingest and reconcile 100K+ post-trade records a day, reducing manual work by 90%.</li>
-        <li>Worked on a 6-person Agile team with code reviews and pair programming.</li>
-      </ul>
+    <div class="label">Toolbox</div>
+    <h2>What I use</h2>
+    <div class="skills">
+      <span>Python</span><span>Java</span><span>C / C++</span><span>JavaScript</span><span>SQL</span>
+      <span>FastAPI</span><span>PostgreSQL</span><span>MySQL</span><span>AWS</span><span>Bedrock</span>
+      <span>scikit-learn</span><span>XGBoost</span><span>pandas</span><span>LLM APIs</span><span>GitHub Actions</span>
     </div>
   </section>
+</div>
 
-  <section class="skills">
-    <h2>Skills</h2>
-    <p><b>Languages:</b> Python, Java, C, C++, JavaScript, SQL, HTML/CSS</p>
-    <p><b>Tools:</b> FastAPI, PostgreSQL, MySQL, AWS, Bedrock, Git, GitHub Actions, Jira</p>
-    <p><b>ML / data:</b> scikit-learn, XGBoost, pandas, Matplotlib, LLM APIs</p>
-  </section>
-</main>
-<footer>Jason Cheng, 2026</footer>
+<footer class="contact" id="contact">
+  <div class="wrap">
+    <h2>Let's <span>talk.</span></h2>
+    <a class="btn" href="https://github.com/MightJason">Find me on GitHub</a>
+    <!-- <a class="btn" href="https://www.linkedin.com/in/YOUR-HANDLE">LinkedIn</a> -->
+    <!-- <a class="btn" href="mailto:YOUR-EMAIL">Email me</a> -->
+    <p class="fine">Jason Cheng, 2026. Hand-written HTML and CSS.</p>
+  </div>
+</footer>
 </body>
 </html>
