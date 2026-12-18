@@ -203,13 +203,13 @@
                    border-radius: 999px; padding: 8px 18px; transition: transform .12s; }
   .back .links a:hover { transform: translateY(-2px); }
 
-  .card.e { grid-column: span 3; } /* tmp-until-raft */
+  .card.e { grid-column: span 2; }
   .card.e .front { background: var(--peri); }
   .card.e .back h4 { color: var(--peri); }
   .card.f { grid-column: span 2; }
   .card.f .front { background: var(--cobalt); color: #fff; }
   .card.f .back h4 { color: #8fa2ff; }
-  .card.g { grid-column: span 3; } /* tmp-until-raft */
+  .card.g { grid-column: span 2; }
   .card.g .front { background: var(--tomato); }
   .card.g .back h4 { color: var(--tomato); }
   .card.f .arrow { background: #fff; color: var(--ink); }
@@ -391,6 +391,30 @@
             <li>No build step or dependencies; tested with Node&#x27;s test runner</li>
           </ul>
           <div class="links"><a href="https://mightjason.github.io/planview/" tabindex="-1">Try it</a><a href="https://github.com/MightJason/planview" tabindex="-1">View code</a></div>
+        </div>
+        </div>
+      </div>
+      <div class="card f reveal" data-cat="systems" role="button" tabindex="0" aria-pressed="false" aria-label="raft-sim: flip for details">
+        <div class="flip">
+        <div class="face front">
+        <div class="arrow" aria-hidden="true">&#8635;</div>
+        <div class="num">06 / Systems</div>
+        <h3>raft-sim</h3>
+        <p>A Raft consensus simulator. Five simulated servers elect a leader and keep a shared log in sync while I cut the network, drop messages and crash them on purpose.</p>
+        <div class="stat"><span class="count" data-to="0">0</span> violations<small>across 200 random chaos runs and 994 elections</small></div>
+        <div class="tags"><span>Python</span><span>Distributed systems</span></div>
+          <div class="fliphint">Click to flip</div>
+        </div>
+        <div class="face back">
+          <h4>How it works</h4>
+          <h3>raft-sim</h3>
+          <ul>
+            <li>Seeded event loop, so every run can be replayed exactly</li>
+            <li>Checks election safety, log matching, leader completeness and state machine safety</li>
+            <li>Proved the checker works by breaking the vote rule: it caught 161 of 200 runs</li>
+            <li>Replays the Raft paper&#x27;s Figure 8 scenario by hand as a test</li>
+          </ul>
+          <div class="links"><a href="https://github.com/MightJason/raft-sim" tabindex="-1">View code</a></div>
         </div>
         </div>
       </div>
