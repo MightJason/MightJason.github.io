@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,7 +12,7 @@
 <style>
   :root {
     --cream: #f6f1e7; --ink: #141414; --tomato: #ff5a36; --cobalt: #3355ff;
-    --lime: #c8f53c; --pink: #ff9fd6; --sun: #ffd23f;
+    --peach: #ffd6c7; --peri: #d3dbff;
     --font: "Space Grotesk", "Segoe UI", Helvetica, Arial, sans-serif;
     --border: 3px solid var(--ink); --shadow: 6px 6px 0 var(--ink);
   }
@@ -22,8 +22,16 @@
   a { color: inherit; }
   .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 
+  /* scroll progress */
+  .progress { position: fixed; top: 0; left: 0; height: 4px; width: 100%; background: var(--tomato);
+              transform-origin: 0 50%; transform: scaleX(0); z-index: 100; }
+
   /* nav */
-  nav { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; }
+  .navbar { position: sticky; top: 0; z-index: 50; background: rgba(246, 241, 231, .88);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 3px solid transparent; transition: border-color .2s; }
+  .navbar.scrolled { border-color: var(--ink); }
+  nav { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; }
+  nav .menu a.active { border-color: var(--tomato); }
   .logo { font-weight: 700; font-size: 21px; letter-spacing: -0.01em; text-decoration: none; }
   nav .menu { display: flex; gap: 22px; font-weight: 500; }
   nav .menu a { text-decoration: none; border-bottom: 3px solid transparent; }
@@ -42,20 +50,66 @@
   .hero { padding: 64px 0 72px; position: relative; }
   .hero h1 { font-size: clamp(64px, 13vw, 168px); line-height: .88; letter-spacing: -0.045em; margin: 0 0 28px; font-weight: 700; }
   .hero h1 .hl { color: var(--tomato); }
+  .hero h1 .ch { display: inline-block; transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), color .2s; cursor: default; }
+  .hero h1 .ch:hover { transform: translateY(-12px) rotate(-6deg); color: var(--cobalt); }
+  .role { font-size: clamp(24px, 3.2vw, 34px); font-weight: 700; letter-spacing: -0.02em; margin: -8px 0 22px; }
+  .role .rot { background: var(--ink); color: #ff8a6b; padding: 0 10px; border-radius: 8px; }
+  .role .caret { display: inline-block; width: 3px; height: 1em; background: var(--ink); margin-left: 4px; vertical-align: -0.12em; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .badge .pulse { position: relative; }
+  .badge .pulse::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #1fa84f; animation: ping 1.8s ease-out infinite; }
+  @keyframes ping { from { transform: scale(1); opacity: .7; } to { transform: scale(2.8); opacity: 0; } }
   .hero .intro { max-width: 620px; font-size: 21px; margin: 0 0 32px; }
-  .hero .intro mark { background: var(--lime); padding: 0 4px; }
+  .hero .intro mark { background: var(--peach); padding: 0 4px; }
   .hero .cta { display: flex; gap: 14px; flex-wrap: wrap; }
   .badge { display: inline-flex; align-items: center; gap: 10px; font-weight: 500; font-size: 16px; background: #fff;
            border: 2px solid var(--ink); border-radius: 999px; padding: 6px 16px; margin-bottom: 20px; }
   .badge .pulse { width: 10px; height: 10px; border-radius: 50%; background: #1fa84f; }
 
   /* marquee */
-  .marquee { background: var(--cobalt); color: #fff; border-top: var(--border); border-bottom: var(--border);
+  .marquee { background: var(--ink); color: var(--cream); border-top: var(--border); border-bottom: var(--border);
              overflow: hidden; white-space: nowrap; }
   .marquee .track { display: inline-block; padding: 12px 0; font-size: 22px; font-weight: 700; animation: scroll 28s linear infinite; }
   .marquee .track span { margin: 0 22px; }
-  .marquee .track span.dot { color: var(--lime); }
+  .marquee .track span.dot { color: var(--tomato); }
   @keyframes scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .marquee:hover .track { animation-play-state: paused; }
+
+
+  /* animated hero background */
+  .hero-zone { position: relative; overflow: hidden; }
+  .hero-zone canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+  .hero-zone::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+                      background-image: radial-gradient(rgba(20, 20, 20, .09) 1px, transparent 1px); background-size: 22px 22px; }
+  .hero-zone .wrap { position: relative; z-index: 2; }
+
+  /* slanted ribbon */
+  .tapes { position: relative; padding: 26px 0; margin-top: -26px; z-index: 3; }
+  .tapes .marquee { position: relative; left: -3%; width: 106%; transform: rotate(-2deg); border-top: 0; border-bottom: 0; }
+
+  /* scroll reveal (only when JS is running) */
+  .js .reveal { opacity: 0; transform: translateY(32px); transition: opacity .6s ease, transform .6s ease; }
+  .js .reveal.in { opacity: 1; transform: none; }
+
+  /* project filters */
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; margin: -16px 0 28px; }
+  .filters button { font: 500 16px var(--font); color: var(--ink); background: #fff; border: 2px solid var(--ink);
+                    border-radius: 999px; padding: 6px 16px; cursor: pointer; transition: background .15s, transform .15s; }
+  .filters button:hover { transform: translateY(-2px); }
+  .filters button.on { background: var(--ink); color: var(--cream); }
+  .grid.filtered .card { grid-column: span 3; }
+  .card.hide { display: none; }
+
+  /* card spotlight + skill linking */
+  .card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .2s;
+                 background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, .45), transparent 70%); }
+  .card:hover::after { opacity: 1; }
+  .grid.linking .card { opacity: .35; filter: saturate(.4); }
+  .grid.linking .card.match { opacity: 1; filter: none; transform: translate(-3px, -3px); box-shadow: 9px 9px 0 var(--ink); }
+  .card { transition: transform .15s, box-shadow .15s, opacity .25s, filter .25s; will-change: transform; }
+  .hint { color: #555; font-size: 16px; margin: -24px 0 22px; }
+  .skills span { cursor: pointer; }
+  .skills span.on { background: var(--ink) !important; color: var(--cream) !important; }
 
   /* sections */
   section { padding: 96px 0 0; }
@@ -69,16 +123,17 @@
           display: flex; flex-direction: column; text-decoration: none; transition: transform .15s, box-shadow .15s; }
   .card:hover { transform: translate(-3px, -3px); box-shadow: 9px 9px 0 var(--ink); }
   .card.a { grid-column: span 4; background: var(--tomato); }
-  .card.b { grid-column: span 2; background: var(--lime); }
-  .card.c { grid-column: span 3; background: var(--pink); }
-  .card.d { grid-column: span 3; background: var(--sun); }
+  .card.b { grid-column: span 2; background: var(--cobalt); color: #fff; }
+  .card.c { grid-column: span 3; background: var(--peri); }
+  .card.d { grid-column: span 3; background: var(--peach); }
   .card .num { font-size: 15px; font-weight: 700; }
   .card h3 { font-size: 34px; letter-spacing: -0.02em; line-height: 1.05; margin: 10px 0 12px; padding-right: 50px; }
   .card p { margin: 0 0 18px; }
   .card .stat { font-size: 44px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; margin-top: auto; }
   .card .stat small { display: block; font-size: 15px; font-weight: 500; letter-spacing: 0; margin-top: 6px; }
   .card .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
-  .card .tags span { font-size: 14px; font-weight: 500; background: var(--cream); border: 2px solid var(--ink); border-radius: 999px; padding: 2px 10px; }
+  .card .tags span { font-size: 14px; font-weight: 500; color: var(--ink); background: var(--cream); border: 2px solid var(--ink); border-radius: 999px; padding: 2px 10px; }
+  .card.b .arrow { background: #fff; color: var(--ink); }
   .card .arrow { position: absolute; top: 22px; right: 22px; width: 44px; height: 44px; border-radius: 50%; background: var(--ink);
                  color: var(--cream); display: grid; place-items: center; font-size: 22px; font-weight: 700; transition: transform .2s; }
   .card:hover .arrow { transform: rotate(-45deg); }
@@ -99,18 +154,68 @@
   .skills { display: flex; flex-wrap: wrap; gap: 12px; }
   .skills span { border: var(--border); border-radius: 999px; padding: 8px 18px; font-weight: 500; background: #fff; transition: transform .12s, background .12s; }
   .skills span:nth-child(5n+1):hover { background: var(--tomato); }
-  .skills span:nth-child(5n+2):hover { background: var(--lime); }
-  .skills span:nth-child(5n+3):hover { background: var(--pink); }
-  .skills span:nth-child(5n+4):hover { background: var(--sun); }
+  .skills span:nth-child(5n+2):hover { background: var(--peach); }
+  .skills span:nth-child(5n+3):hover { background: var(--peach); }
+  .skills span:nth-child(5n+4):hover { background: var(--peri); }
   .skills span:nth-child(5n):hover { background: var(--cobalt); color: #fff; }
   .skills span:hover { transform: translateY(-2px); }
 
   /* footer */
   .foot { margin-top: 110px; background: var(--ink); color: var(--cream); padding: 28px 0; font-size: 15px; }
   .foot .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-  .foot a { font-weight: 500; text-decoration: none; border-bottom: 2px solid var(--lime); }
+  .foot a { font-weight: 500; text-decoration: none; border-bottom: 2px solid var(--peach); }
+
+  /* flippable cards */
+  .card { border: 0; padding: 0; box-shadow: none; background: none !important; display: block; cursor: pointer;
+          perspective: 1400px; border-radius: 22px; outline: none; }
+  .card:hover { box-shadow: none; }
+  .card::after { display: none; }
+  .card:focus-visible .face { outline: 3px solid var(--cobalt); outline-offset: 4px; }
+  .flip { display: grid; height: 100%; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.2, .8, .2, 1); }
+  .card.flipped .flip { transform: rotateY(180deg); }
+  .face { grid-area: 1 / 1; border: var(--border); border-radius: 22px; padding: 28px; box-shadow: var(--shadow);
+          display: flex; flex-direction: column; position: relative; overflow: hidden;
+          backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: box-shadow .15s; }
+  .card:hover .face { box-shadow: 10px 10px 0 var(--ink); }
+  .card.a .front { background: var(--tomato); }
+  .card.b .front { background: var(--cobalt); color: #fff; }
+  .card.c .front { background: var(--peri); }
+  .card.d .front { background: var(--peach); }
+  .front::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .2s;
+                  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, .45), transparent 70%); }
+  .card:hover .front::after { opacity: 1; }
+  .card:hover .arrow { transform: rotate(180deg); }
+  .card .arrow { transition: transform .4s; }
+  .fliphint { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; opacity: .55; margin-top: 14px; }
+  .back { background: var(--ink); color: var(--cream); transform: rotateY(180deg); pointer-events: none; }
+  .card.flipped .back { pointer-events: auto; }
+  .card.flipped .front { pointer-events: none; }
+  .back h4 { margin: 0; font-size: 14px; text-transform: uppercase; letter-spacing: .1em; }
+  .card.a .back h4 { color: var(--tomato); }
+  .card.b .back h4 { color: #8fa2ff; }
+  .card.c .back h4 { color: var(--peri); }
+  .card.d .back h4 { color: var(--peach); }
+  .back h3 { color: var(--cream); }
+  .back ul { margin: 0 0 22px; padding-left: 20px; }
+  .back li { margin: 7px 0; font-size: 16px; line-height: 1.45; }
+  .back .links { margin-top: auto; display: flex; gap: 10px; flex-wrap: wrap; }
+  .back .links a { background: var(--cream); color: var(--ink); text-decoration: none; font-weight: 700; font-size: 15px;
+                   border-radius: 999px; padding: 8px 18px; transition: transform .12s; }
+  .back .links a:hover { transform: translateY(-2px); }
+
+  .card.e { grid-column: span 3; } /* tmp-until-raft */
+  .card.e .front { background: var(--peri); }
+  .card.e .back h4 { color: var(--peri); }
+  .card.f { grid-column: span 2; }
+  .card.f .front { background: var(--cobalt); color: #fff; }
+  .card.f .back h4 { color: #8fa2ff; }
+  .card.g { grid-column: span 3; } /* tmp-until-raft */
+  .card.g .front { background: var(--tomato); }
+  .card.g .back h4 { color: var(--tomato); }
+  .card.f .arrow { background: #fff; color: var(--ink); }
+
   @media (max-width: 820px) {
-    .card.a, .card.b, .card.c, .card.d { grid-column: span 6; }
+    .card.a, .card.b, .card.c, .card.d, .card.e, .card.f, .card.g { grid-column: span 6; }
     .job { grid-template-columns: 1fr; gap: 6px; }
     nav .menu { gap: 14px; font-size: 16px; }
     nav .menu .hide-sm { display: none; }
@@ -124,7 +229,8 @@
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="progress" id="progress"></div>
+<div class="navbar" id="navbar"><div class="wrap">
   <nav>
     <a class="logo" href="#">Jason Cheng</a>
     <div class="menu">
@@ -134,9 +240,14 @@
       <a href="https://github.com/MightJason">GitHub</a>
     </div>
   </nav>
+</div></div>
 
+<div class="hero-zone">
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="wrap">
   <header class="hero">
-        <h1>Jason<br><span class="hl">Cheng.</span></h1>
+    <h1 aria-label="Hi, I'm Jason."><span class="split">Hi, I'm</span><br><span class="hl split">Jason.</span></h1>
+    <p class="role">I build <span class="rot" id="rot">LLM tools</span><span class="caret"></span></p>
     <div class="badge"><span class="pulse"></span>Open to new grad software engineering roles, 2027</div>
     <p class="intro">I'm a software engineer finishing my CS degree at the University at Buffalo. I've interned at <mark>DTCC</mark> twice, most recently building internal LLM tools for the engineering teams. A lot of what I build started as something I got tired of doing by hand.</p>
     <div class="cta">
@@ -145,58 +256,176 @@
     </div>
   </header>
 </div>
+</div>
 
-<div class="marquee" aria-hidden="true">
+<div class="tapes">
+<div class="marquee m1" aria-hidden="true">
   <div class="track">
     <span>Python</span><span class="dot">*</span><span>LLM tools</span><span class="dot">*</span><span>PostgreSQL</span><span class="dot">*</span><span>Machine learning</span><span class="dot">*</span><span>Data pipelines</span><span class="dot">*</span><span>FastAPI</span><span class="dot">*</span><span>Java</span><span class="dot">*</span>
     <span>Python</span><span class="dot">*</span><span>LLM tools</span><span class="dot">*</span><span>PostgreSQL</span><span class="dot">*</span><span>Machine learning</span><span class="dot">*</span><span>Data pipelines</span><span class="dot">*</span><span>FastAPI</span><span class="dot">*</span><span>Java</span><span class="dot">*</span>
   </div>
 </div>
+</div>
 
 <div class="wrap">
   <section id="work">
-    <h2>Projects</h2>
-    <div class="grid">
-      <a class="card a" href="https://github.com/MightJason/migrationguard">
-        <div class="arrow">&rarr;</div>
+    <h2 class="reveal">Projects</h2>
+    <div class="filters reveal" id="filters">
+      <button class="on" data-f="all">All</button><button data-f="ai">AI</button><button data-f="data">Data</button><button data-f="ml">Machine learning</button><button data-f="dev">Dev tools</button><button data-f="systems">Systems</button>
+    </div>
+    <div class="grid" id="grid">
+      <div class="card a reveal" data-cat="ai dev" role="button" tabindex="0" aria-pressed="false" aria-label="MigrationGuard: flip for details">
+        <div class="flip">
+        <div class="face front">
+        <div class="arrow" aria-hidden="true">&#8635;</div>
         <div class="num">01 / Dev tools</div>
         <h3>MigrationGuard</h3>
         <p>A linter for PostgreSQL migrations. Flags statements that would lock a busy table, fail on existing rows, or break the app mid-deploy, and tells you the safe way to write them. Runs in CI, with an optional Claude review.</p>
-        <div class="stat">22 rules<small>CLI, web UI and CI gate</small></div>
+        <div class="stat"><span class="count" data-to="22">22</span> rules<small>CLI, web UI and CI gate</small></div>
         <div class="tags"><span>Python</span><span>FastAPI</span><span>PostgreSQL</span><span>Claude API</span></div>
-      </a>
-      <a class="card b" href="https://github.com/MightJason/triage-bot">
-        <div class="arrow">&rarr;</div>
+          <div class="fliphint">Click to flip</div>
+        </div>
+        <div class="face back">
+          <h4>How it works</h4>
+          <h3>MigrationGuard</h3>
+          <ul>
+            <li>Splits the file into statements, handling quoted strings and $$ function bodies</li>
+            <li>22 rules that track context, so tables created in the same migration aren't flagged</li>
+            <li>Optional Claude review confirms findings and suggests a safe rewrite</li>
+            <li>Exits non-zero on high-severity findings so it can block a CI run</li>
+          </ul>
+          <div class="links"><a href="https://github.com/MightJason/migrationguard" tabindex="-1">View code</a></div>
+        </div>
+        </div>
+      </div>
+      <div class="card b reveal" data-cat="ai dev" role="button" tabindex="0" aria-pressed="false" aria-label="triage-bot: flip for details">
+        <div class="flip">
+        <div class="face front">
+        <div class="arrow" aria-hidden="true">&#8635;</div>
         <div class="num">02 / AI</div>
         <h3>triage-bot</h3>
         <p>Triages GitHub issues with Claude: priority, labels, owner and duplicates, checked against what actually exists in the repo.</p>
-        <div class="stat">30<small>hand-labeled eval issues</small></div>
+        <div class="stat"><span class="count" data-to="30">30</span><small>hand-labeled eval issues</small></div>
         <div class="tags"><span>Claude API</span><span>Pydantic</span></div>
-      </a>
-      <a class="card c" href="https://github.com/MightJason/flight-fare-predictor">
-        <div class="arrow">&rarr;</div>
+          <div class="fliphint">Click to flip</div>
+        </div>
+        <div class="face back">
+          <h4>How it works</h4>
+          <h3>triage-bot</h3>
+          <ul>
+            <li>Pulls the repo's labels, CODEOWNERS and recent issues from the GitHub API</li>
+            <li>TF-IDF search finds likely duplicates before the model sees the issue</li>
+            <li>Claude returns a typed decision; labels or owners that don't exist get dropped</li>
+            <li>Keyword baseline catches 0 of the 4 emergencies in the eval set</li>
+          </ul>
+          <div class="links"><a href="https://github.com/MightJason/triage-bot" tabindex="-1">View code</a></div>
+        </div>
+        </div>
+      </div>
+      <div class="card c reveal" data-cat="ml data" role="button" tabindex="0" aria-pressed="false" aria-label="Flight Fare Predictor: flip for details">
+        <div class="flip">
+        <div class="face front">
+        <div class="arrow" aria-hidden="true">&#8635;</div>
         <div class="num">03 / Machine learning</div>
         <h3>Flight Fare Predictor</h3>
         <p>Linear regression vs. XGBoost on 130k rows of DOT airfare data, split by time so the test years are really unseen.</p>
-        <div class="stat">$36 MAE<small>XGBoost on 2023-2026 data, vs. $45 for linear</small></div>
+        <div class="stat">$<span class="count" data-to="36">36</span> MAE<small>XGBoost on 2023-2026 data, vs. $45 for linear</small></div>
         <div class="tags"><span>XGBoost</span><span>scikit-learn</span><span>pandas</span></div>
-      </a>
-      <a class="card d" href="https://github.com/MightJason/trade-recon">
-        <div class="arrow">&rarr;</div>
+          <div class="fliphint">Click to flip</div>
+        </div>
+        <div class="face back">
+          <h4>How it works</h4>
+          <h3>Flight Fare Predictor</h3>
+          <ul>
+            <li>Trained on 2010-2021, tuned on 2022, tested on 2023-2026</li>
+            <li>Dropped two fare columns that would leak the answer</li>
+            <li>XGBoost R^2 0.54 vs 0.35 for linear regression</li>
+            <li>Distance matters most; both models underpredict post-COVID fares</li>
+          </ul>
+          <div class="links"><a href="https://github.com/MightJason/flight-fare-predictor" tabindex="-1">View code</a></div>
+        </div>
+        </div>
+      </div>
+      <div class="card d reveal" data-cat="data" role="button" tabindex="0" aria-pressed="false" aria-label="trade-recon: flip for details">
+        <div class="flip">
+        <div class="face front">
+        <div class="arrow" aria-hidden="true">&#8635;</div>
         <div class="num">04 / Fintech</div>
         <h3>trade-recon</h3>
         <p>Matches internal trade bookings against custodian confirmations and ranks every mismatch by dollar exposure.</p>
-        <div class="stat">600 / 600<small>injected breaks found, zero false alarms</small></div>
+        <div class="stat"><span class="count" data-to="600">600</span> / 600<small>injected breaks found, zero false alarms</small></div>
         <div class="tags"><span>Python</span><span>pandas</span></div>
-      </a>
+          <div class="fliphint">Click to flip</div>
+        </div>
+        <div class="face back">
+          <h4>How it works</h4>
+          <h3>trade-recon</h3>
+          <ul>
+            <li>Normalizes the custodian file: refs, B/S codes, dates, text prices</li>
+            <li>Matches by reference, then by ISIN, side, quantity and date, one-to-one</li>
+            <li>7 break types, each ranked by dollar exposure</li>
+            <li>Tested against planted breaks: 100% precision and recall</li>
+          </ul>
+          <div class="links"><a href="https://github.com/MightJason/trade-recon" tabindex="-1">View code</a><a href="reports/trade-recon.html" tabindex="-1">Sample report</a></div>
+        </div>
+        </div>
+      </div>
+      <div class="card e reveal" data-cat="dev data" role="button" tabindex="0" aria-pressed="false" aria-label="planview: flip for details">
+        <div class="flip">
+        <div class="face front">
+        <div class="arrow" aria-hidden="true">&#8635;</div>
+        <div class="num">05 / Dev tools</div>
+        <h3>planview</h3>
+        <p>Paste a Postgres EXPLAIN ANALYZE plan and see which steps the time actually went to, with the usual problems flagged. Runs entirely in the browser.</p>
+        <div class="stat"><span class="count" data-to="5">5</span> checks<small>slow steps, bad estimates, disk spills and more</small></div>
+        <div class="tags"><span>JavaScript</span><span>PostgreSQL</span></div>
+          <div class="fliphint">Click to flip</div>
+        </div>
+        <div class="face back">
+          <h4>How it works</h4>
+          <h3>planview</h3>
+          <ul>
+            <li>Works out each step&#x27;s own time: per-loop time x loops, minus the steps below it</li>
+            <li>Flags only the lowest step where a row estimate goes wrong</li>
+            <li>Knows a LIMIT stopping early is not a bad estimate</li>
+            <li>No build step or dependencies; tested with Node&#x27;s test runner</li>
+          </ul>
+          <div class="links"><a href="https://mightjason.github.io/planview/" tabindex="-1">Try it</a><a href="https://github.com/MightJason/planview" tabindex="-1">View code</a></div>
+        </div>
+        </div>
+      </div>
+      <div class="card g reveal" data-cat="systems" role="button" tabindex="0" aria-pressed="false" aria-label="order-book: flip for details">
+        <div class="flip">
+        <div class="face front">
+        <div class="arrow" aria-hidden="true">&#8635;</div>
+        <div class="num">07 / Systems</div>
+        <h3>order-book</h3>
+        <p>A limit order book and matching engine in Java. Price-time priority, partial fills, IOC and FOK orders, and amend rules that work like real exchanges.</p>
+        <div class="stat"><span class="count" data-to="3">3</span>M orders/sec<small>single thread on my desktop, p99 about 2 microseconds</small></div>
+        <div class="tags"><span>Java</span><span>JUnit</span></div>
+          <div class="fliphint">Click to flip</div>
+        </div>
+        <div class="face back">
+          <h4>How it works</h4>
+          <h3>order-book</h3>
+          <ul>
+            <li>Bids and asks are TreeMaps of price levels, each a FIFO queue</li>
+            <li>Cancel is O(1): a hash map finds the order, the linked list unlinks it</li>
+            <li>Prices are long cents, never doubles</li>
+            <li>Invariant tests run 100,000 random orders: the book never crosses and no quantity goes missing</li>
+          </ul>
+          <div class="links"><a href="https://github.com/MightJason/order-book" tabindex="-1">View code</a></div>
+        </div>
+        </div>
+      </div>
     </div>
-    <p class="extra">Example output from trade-recon: <a href="reports/trade-recon.html">view the sample report</a>.</p>
+    <p class="extra reveal">Example output from trade-recon: <a href="reports/trade-recon.html">view the sample report</a>.</p>
   </section>
 
   <section id="experience">
-    <h2>Experience</h2>
+    <h2 class="reveal">Experience</h2>
     <div class="jobs">
-      <div class="job">
+      <div class="job reveal">
         <div class="when">Jun - Aug 2026</div>
         <div>
           <h3>DTCC <span>/ AI Software Engineer Intern</span></h3>
@@ -207,7 +436,17 @@
           </ul>
         </div>
       </div>
-      <div class="job">
+      <div class="job reveal">
+        <div class="when">Dec 2025 - Mar 2026</div>
+        <div>
+          <h3>Handshake AI <span>/ AI/ML Data Fellow</span></h3>
+          <ul>
+            <li>Wrote preprocessing pipelines for multi-source training data, improving consistency by 25%.</li>
+            <li>Worked with ML engineers to track down model output problems caused by data gaps and bias.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="job reveal">
         <div class="when">Jun - Aug 2025</div>
         <div>
           <h3>DTCC <span>/ Software Engineer Intern</span></h3>
@@ -221,8 +460,9 @@
   </section>
 
   <section id="skills">
-    <h2>Skills</h2>
-    <div class="skills">
+    <h2 class="reveal">Skills</h2>
+    <p class="hint reveal">Hover or tap a skill to see which projects use it.</p>
+    <div class="skills reveal" id="skills-list">
       <span>Python</span><span>Java</span><span>C / C++</span><span>JavaScript</span><span>SQL</span>
       <span>FastAPI</span><span>PostgreSQL</span><span>MySQL</span><span>AWS</span><span>Bedrock</span>
       <span>scikit-learn</span><span>XGBoost</span><span>pandas</span><span>LLM APIs</span><span>GitHub Actions</span>
@@ -236,5 +476,206 @@
     <a href="https://github.com/MightJason">github.com/MightJason</a>
   </div>
 </footer>
+<script>
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  // split the hero name into letters that react on hover
+  document.querySelectorAll(".split").forEach(function (el) {
+    el.setAttribute("aria-hidden", "true");
+    el.innerHTML = el.textContent.split("").map(function (c) { return c === " " ? "&nbsp;" : '<span class="ch">' + c + "</span>"; }).join("");
+  });
+
+  // rotating word with a typing effect
+  var words = ["LLM tools", "data pipelines", "ML models", "developer tools", "things that ship"];
+  var rot = document.getElementById("rot");
+  if (!reduce) {
+    var wi = 0, ci = words[0].length, deleting = true, first = true;
+    (function tick() {
+      if (first) { first = false; return setTimeout(tick, 1800); }
+      if (deleting) {
+        ci--;
+        if (ci === 0) { deleting = false; wi = (wi + 1) % words.length; }
+      } else {
+        ci++;
+        if (ci === words[wi].length) { deleting = true; rot.textContent = words[wi]; return setTimeout(tick, 1800); }
+      }
+      rot.textContent = words[wi].slice(0, ci) || "\u00a0";
+      setTimeout(tick, deleting ? 45 : 85);
+    })();
+  }
+
+  // scroll progress, nav border, active section
+  var bar = document.getElementById("progress"), nav = document.getElementById("navbar");
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav .menu a[href^="#"]'));
+  function onScroll() {
+    var h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+    bar.style.transform = "scaleX(" + (max > 0 ? h.scrollTop / max : 0) + ")";
+    nav.classList.toggle("scrolled", h.scrollTop > 10);
+    var current = null;
+    links.forEach(function (a) {
+      var s = document.querySelector(a.getAttribute("href"));
+      if (s && s.getBoundingClientRect().top < 140) current = a;
+    });
+    links.forEach(function (a) { a.classList.toggle("active", a === current); });
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  // count-up numbers
+  function countUp(el) {
+    var to = +el.dataset.to;
+    if (reduce) { el.textContent = to; return; }
+    var start = null;
+    function step(ts) {
+      if (!start) start = ts;
+      var p = Math.min((ts - start) / 1100, 1);
+      el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(step);
+    }
+    el.textContent = "0";
+    requestAnimationFrame(step);
+  }
+
+  // reveal on scroll
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      e.target.classList.add("in");
+      e.target.querySelectorAll(".count").forEach(countUp);
+      io.unobserve(e.target);
+    });
+  }, { threshold: 0.15 });
+  var cardIndex = 0;
+  document.querySelectorAll(".reveal").forEach(function (el) {
+    if (el.classList.contains("card")) el.style.transitionDelay = (cardIndex++ % 2) * 90 + "ms";
+    io.observe(el);
+  });
+
+  // card tilt and a spotlight that follows the cursor
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".card"));
+  if (fine && !reduce) cards.forEach(function (card) {
+    card.addEventListener("pointermove", function (e) {
+      var r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      card.style.setProperty("--mx", x * 100 + "%");
+      card.style.setProperty("--my", y * 100 + "%");
+      card.style.transitionDelay = "0ms";
+      card.style.transform = "perspective(900px) rotateX(" + (0.5 - y) * 6 + "deg) rotateY(" + (x - 0.5) * 8 + "deg) translate(-3px, -3px)";
+    });
+    card.addEventListener("pointerleave", function () { card.style.transform = ""; });
+  });
+
+
+  // flip cards on click, Enter or Space
+  cards.forEach(function (card) {
+    var backLinks = card.querySelectorAll(".back a");
+    function toggle() {
+      var on = card.classList.toggle("flipped");
+      card.setAttribute("aria-pressed", on ? "true" : "false");
+      backLinks.forEach(function (a) { a.tabIndex = on ? 0 : -1; });
+    }
+    card.addEventListener("click", function (e) { if (!e.target.closest("a")) toggle(); });
+    card.addEventListener("keydown", function (e) {
+      if (e.target !== card) return;
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+    });
+  });
+
+  // project filters
+  var grid = document.getElementById("grid");
+  document.getElementById("filters").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    this.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
+    var f = b.dataset.f;
+    grid.classList.toggle("filtered", f !== "all");
+    cards.forEach(function (c) { c.classList.toggle("hide", f !== "all" && c.dataset.cat.split(" ").indexOf(f) < 0); });
+  });
+
+  // skills: highlight the projects that use a skill
+  var skills = Array.prototype.slice.call(document.querySelectorAll("#skills-list span"));
+  function link(name) {
+    var any = false;
+    cards.forEach(function (c) {
+      var tags = Array.prototype.map.call(c.querySelectorAll(".tags span"), function (s) { return s.textContent.toLowerCase(); });
+      var hit = !!name && tags.indexOf(name.toLowerCase()) >= 0;
+      c.classList.toggle("match", hit);
+      if (hit) any = true;
+    });
+    grid.classList.toggle("linking", !!name && any);
+  }
+  skills.forEach(function (s) {
+    if (fine) {
+      s.addEventListener("pointerenter", function () { link(s.textContent); });
+      s.addEventListener("pointerleave", function () { link(null); });
+    } else {
+      s.addEventListener("click", function () {
+        var on = !s.classList.contains("on");
+        skills.forEach(function (x) { x.classList.remove("on"); });
+        if (on) s.classList.add("on");
+        link(on ? s.textContent : null);
+        if (on) document.getElementById("work").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+      });
+    }
+  });
+
+  // animated background behind the hero: soft color blobs that drift and lean toward the cursor
+  (function () {
+    var canvas = document.getElementById("bg");
+    if (!canvas) return;
+    var ctx = canvas.getContext("2d"), zone = canvas.parentElement;
+    var colors = ["255,90,54", "51,85,255", "255,170,140", "150,170,255", "255,120,90"];
+    var blobs = colors.map(function (c, i) {
+      return { c: c, r: 0.28 + (i % 3) * 0.07, sx: 0.00011 + i * 0.000023, sy: 0.00014 + i * 0.000019,
+               px: i * 1.7, py: i * 2.3, ax: 0.32 + (i % 2) * 0.1, ay: 0.3 };
+    });
+    var w = 0, h = 0, mx = 0.75, my = 0.4, tmx = 0.75, tmy = 0.4, running = true;
+    function size() {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = zone.clientWidth; h = zone.clientHeight;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function draw(ts) {
+      mx += (tmx - mx) * 0.04; my += (tmy - my) * 0.04;
+      ctx.clearRect(0, 0, w, h);
+      ctx.globalCompositeOperation = "multiply";
+      blobs.forEach(function (b, i) {
+        var x = (0.5 + Math.sin(ts * b.sx + b.px) * b.ax + (mx - 0.5) * 0.18 * (i % 2 ? 1 : -1)) * w;
+        var y = (0.5 + Math.cos(ts * b.sy + b.py) * b.ay + (my - 0.5) * 0.18) * h;
+        var r = b.r * Math.max(w, h);
+        var g = ctx.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, "rgba(" + b.c + ",0.55)");
+        g.addColorStop(1, "rgba(" + b.c + ",0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+      });
+      ctx.globalCompositeOperation = "source-over";
+      // fade the left side so the text stays easy to read
+      var fade = ctx.createLinearGradient(0, 0, w, 0);
+      fade.addColorStop(0, "rgba(246,241,231,0.78)");
+      fade.addColorStop(0.55, "rgba(246,241,231,0.35)");
+      fade.addColorStop(1, "rgba(246,241,231,0)");
+      ctx.fillStyle = fade;
+      ctx.fillRect(0, 0, w, h);
+      if (running && !reduce) requestAnimationFrame(draw);
+    }
+    size();
+    window.addEventListener("resize", size);
+    zone.addEventListener("pointermove", function (e) {
+      var r = zone.getBoundingClientRect();
+      tmx = (e.clientX - r.left) / r.width; tmy = (e.clientY - r.top) / r.height;
+    });
+    // pause when the hero is off screen
+    new IntersectionObserver(function (en) {
+      var vis = en[0].isIntersecting;
+      if (vis && !running) { running = true; requestAnimationFrame(draw); }
+      running = vis;
+    }).observe(zone);
+    requestAnimationFrame(draw);
+  })();
+})();
+</script>
 </body>
 </html>
